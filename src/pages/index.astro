@@ -18,9 +18,13 @@ const recentPosts = (await getPublishedPosts()).slice(0, 10);
     <div class="hero-links">
       <a class="text-link" href="/projects/">查看作品</a>
       <a class="text-link" href="/blog/">阅读文章</a>
-      <a class="text-link" href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
-        GitHub
-      </a>
+      {
+        siteConfig.socialLinks.map((item) => (
+          <a class="text-link" href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.label}
+          </a>
+        ))
+      }
     </div>
   </section>
 

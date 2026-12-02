@@ -22,12 +22,16 @@ import { siteConfig } from '../data/site';
 
     <h2>链接</h2>
     <ul>
-      <li>
-        GitHub：
-        <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
-          github.com/AnYuan
-        </a>
-      </li>
+      {
+        siteConfig.socialLinks.map((item) => (
+          <li>
+            {item.label}：
+            <a href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.display}
+            </a>
+          </li>
+        ))
+      }
       <li>
         作品列表：<a href="/projects/">/projects/</a>
       </li>

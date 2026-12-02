@@ -32,6 +32,25 @@ export const siteConfig = {
   ],
   links: {
     github: 'https://github.com/AnYuan',
+    x: 'https://x.com/DongAnyuan',
+    linkedin: 'https://www.linkedin.com/in/anyuan-dong-22269635/',
     rss: '/rss.xml',
   },
+  socialLinks: [
+    {
+      label: 'GitHub',
+      href: 'https://github.com/AnYuan',
+      display: 'github.com/AnYuan',
+    },
+    {
+      label: 'X',
+      href: 'https://x.com/DongAnyuan',
+      display: 'x.com/DongAnyuan',
+    },
+    {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/anyuan-dong-22269635/',
+      display: 'linkedin.com/in/anyuan-dong-22269635',
+    },
+  ],
 } as const;

@@ -25,6 +25,37 @@ const PRIVATE_TERMS = [
 
 const BANNED_STRINGS = ['yoursite.com', 'fonts.googleapis.com'];
 
+const REQUIRED_SOCIAL_URLS = [
+  'https://github.com/AnYuan',
+  'https://x.com/DongAnyuan',
+  'https://www.linkedin.com/in/anyuan-dong-22269635/',
+];
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function extractBlock(html, openTagPrefix, closeTag, context) {
+  const start = html.indexOf(openTagPrefix);
+  assert(start !== -1, `Missing ${openTagPrefix} block in ${context}`);
+  const end = html.indexOf(closeTag, start);
+  assert(end !== -1, `Unclosed ${openTagPrefix} block in ${context}`);
+  return html.slice(start, end + closeTag.length);
+}
+
+function assertSocialLinksInBlock(blockHtml, context) {
+  for (const url of REQUIRED_SOCIAL_URLS) {
+    const tagRe = new RegExp(`<a\\b[^>]*href="${escapeRegExp(url)}"[^>]*>`, 'g');
+    const matches = [...blockHtml.matchAll(tagRe)];
+    assert(matches.length > 0, `Missing social link ${url} in ${context}`);
+    for (const m of matches) {
+      const tag = m[0];
+      assert(tag.includes('target="_blank"'), `Social link ${url} missing target="_blank" in ${context}`);
+      assert(tag.includes('rel="noopener noreferrer"'), `Social link ${url} missing rel="noopener noreferrer" in ${context}`);
+    }
+  }
+}
+
 function assert(condition, message) {
   if (!condition) {
     throw new Error(`Verification failed: ${message}`);
@@ -118,6 +149,21 @@ async function main() {
       `Expected QFrame 3D with Web and 3D tags in dist/${rel}`,
     );
   }
+
+  // Verify GitHub, X, and LinkedIn social links in Hero, About, and Footer (with RSS preserved)
+  const indexHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+  const heroBlock = extractBlock(indexHtml, '<section class="hero">', '</section>', 'dist/index.html');
+  assertSocialLinksInBlock(heroBlock, 'dist/index.html hero');
+  const indexFooterBlock = extractBlock(indexHtml, '<footer class="site-footer">', '</footer>', 'dist/index.html');
+  assertSocialLinksInBlock(indexFooterBlock, 'dist/index.html footer');
+  assert(indexFooterBlock.includes('href="/rss.xml"'), 'Missing RSS link in dist/index.html footer');
+
+  const aboutHtml = await fs.readFile(path.join(DIST_DIR, 'about', 'index.html'), 'utf8');
+  const aboutProseBlock = extractBlock(aboutHtml, '<div class="prose">', '</div>', 'dist/about/index.html');
+  assertSocialLinksInBlock(aboutProseBlock, 'dist/about/index.html prose');
+  const aboutFooterBlock = extractBlock(aboutHtml, '<footer class="site-footer">', '</footer>', 'dist/about/index.html');
+  assertSocialLinksInBlock(aboutFooterBlock, 'dist/about/index.html footer');
+  assert(aboutFooterBlock.includes('href="/rss.xml"'), 'Missing RSS link in dist/about/index.html footer');
 
   // 3. Verify 40 published redirects -> /blog/<slug>/ and 7 draft redirects -> /blog/ + /archives/
   let verifiedPublishedRedirects = 0;
@@ -216,6 +262,7 @@ async function main() {
   console.log(`- Blog posts built: ${distPostSlugs.length}/40 published (${draftPosts.length} drafts excluded, four-thousand-weeks included)`);
   console.log(`- Legacy redirects verified: ${verifiedPublishedRedirects} published + ${verifiedDraftRedirects} draft -> /blog/ + /archives/`);
   console.log(`- QFrame 3D tags verified: Web, 3D`);
+  console.log(`- Social links verified: GitHub, X, LinkedIn in Hero, About, and Footer (with RSS preserved)`);
   console.log(`- Privacy & banned strings check: 0 violations across ${srcFiles.length} src + ${distFiles.length} dist files`);
   console.log(`- Internal links & assets checked across ${htmlFiles.length} HTML files: 0 broken`);
   console.log(`- Core artifacts: rss.xml, sitemap-index.xml, 404.html, favicon.svg`);
