@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout
+  title={`关于 — ${siteConfig.title}`}
+  description={`关于 ${siteConfig.author}：个人介绍、关注方向与公开链接。`}
+>
+  <header class="page-header">
+    <h1 class="page-title">关于</h1>
+    <p class="page-subtitle">{siteConfig.tagline}</p>
+  </header>
+
+  <div class="prose">
+    {siteConfig.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+    <h2>关注方向</h2>
+    <ul class="about-list">
+      {siteConfig.interests.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <h2>链接</h2>
+    <ul>
+      <li>
+        GitHub：
+        <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
+          github.com/AnYuan
+        </a>
+      </li>
+      <li>
+        作品列表：<a href="/projects/">/projects/</a>
+      </li>
+      <li>
+        RSS 订阅：<a href={siteConfig.links.rss}>/rss.xml</a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

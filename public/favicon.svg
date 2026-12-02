@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    rect { fill: #fbfbfa; stroke: #d1cfc8; }
+    text { fill: #1a1a1a; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #121315; stroke: #363940; }
+      text { fill: #e7e7e4; }
+    }
+  </style>
+  <rect x="1" y="1" width="30" height="30" rx="6" stroke-width="1"/>
+  <text x="16" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" font-weight="600">A</text>
+</svg>

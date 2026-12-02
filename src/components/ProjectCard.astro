@@ -1,0 +1,30 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<a
+  class="project-card"
+  href={project.url}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <div>
+    <div class="project-card-top">
+      <div class="project-name-wrap">
+        <h3 class="project-name">{project.name}</h3>
+        {project.badge && <span class="project-badge">{project.badge}</span>}
+      </div>
+      <span class="project-link-label">{project.linkLabel} ↗</span>
+    </div>
+    <p class="project-summary">{project.summary}</p>
+  </div>
+  <div class="project-tech">
+    {project.tech.map((item) => <span>{item}</span>)}
+  </div>
+</a>

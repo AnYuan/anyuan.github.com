@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import { siteConfig } from '../../data/site';
+import { getPublishedPosts, groupPostsByYear } from '../../utils/posts';
+import { collectTags } from '../../utils/tags';
+
+const posts = await getPublishedPosts();
+const yearGroups = groupPostsByYear(posts);
+const tags = collectTags(posts);
+
+const categories = ['全部', '技术', '读书', '随笔'] as const;
+const categoryCounts = new Map<string, number>([['全部', posts.length]]);
+for (const post of posts) {
+  categoryCounts.set(post.data.category, (categoryCounts.get(post.data.category) ?? 0) + 1);
+}
+---
+
+<BaseLayout
+  title={`文章 — ${siteConfig.title}`}
+  description={`自 2012 年以来的 ${posts.length} 篇技术笔记、读书摘要与个人随笔。`}
+>
+  <header class="page-header">
+    <h1 class="page-title">文章</h1>
+    <p class="page-subtitle">
+      共 {posts.length} 篇记录，涵盖 Apple 平台开发、系统基础、读书笔记与个人随笔。
+    </p>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label="按分类筛选">
+    {
+      categories.map((cat) => (
+        <button
+          type="button"
+          class:list={['filter-btn', { 'is-active': cat === '全部' }]}
+          data-filter={cat}
+          aria-pressed={cat === '全部' ? 'true' : 'false'}
+        >
+          {cat} ({categoryCounts.get(cat) ?? 0})
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="tag-cloud" aria-label="标签索引">
+    {
+      tags.map((tag) => (
+        <a class="tag-chip" href={`/tags/${tag.slug}/`}>
+          <span>{tag.name}</span>
+          <span class="tag-chip-count">{tag.count}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <div id="archive-list">
+    {
+      yearGroups.map(({ year, posts: yearPosts }) => (
+        <section class="year-group" data-year={year}>
+          <h2 class="year-heading">
+            <span>{year}</span>
+            <span class="year-count" data-year-count>{yearPosts.length} 篇</span>
+          </h2>
+          <ul class="post-list">
+            {yearPosts.map((post) => (
+              <PostRow post={post} dateStyle="short" />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    var yearGroups = Array.from(document.querySelectorAll('.year-group'));
+    if (!buttons.length || !yearGroups.length) return;
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var selected = btn.getAttribute('data-filter') || '全部';
+        buttons.forEach(function (other) {
+          var active = other === btn;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        yearGroups.forEach(function (group) {
+          var rows = Array.from(group.querySelectorAll('.post-row'));
+          var visibleCount = 0;
+          rows.forEach(function (row) {
+            var cat = row.getAttribute('data-category');
+            var show = selected === '全部' || cat === selected;
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount += 1;
+          });
+          group.style.display = visibleCount > 0 ? '' : 'none';
+          var countEl = group.querySelector('[data-year-count]');
+          if (countEl) {
+            countEl.textContent = visibleCount + ' 篇';
+          }
+        });
+      });
+    });
+  })();
+</script>

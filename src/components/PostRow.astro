@@ -1,0 +1,20 @@
+---
+import { formatDate, type BlogPost } from '../utils/posts';
+
+interface Props {
+  post: BlogPost;
+  dateStyle?: 'full' | 'short';
+}
+
+const { post, dateStyle = 'full' } = Astro.props;
+---
+
+<li class="post-row" data-category={post.data.category}>
+  <time class="post-row-date" datetime={post.data.date.toISOString()}>
+    {formatDate(post.data.date, dateStyle)}
+  </time>
+  <a class="post-row-title" href={`/blog/${post.id}/`}>
+    {post.data.title}
+  </a>
+  <span class="post-row-category">{post.data.category}</span>
+</li>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostRow from '../components/PostRow.astro';
+import { siteConfig } from '../data/site';
+import { projects } from '../data/projects';
+import { getPublishedPosts } from '../utils/posts';
+
+const featuredProjects = projects.filter((p) => p.featured);
+const recentPosts = (await getPublishedPosts()).slice(0, 10);
+---
+
+<BaseLayout title={siteConfig.siteTitle} description={siteConfig.description}>
+  <section class="hero">
+    <h1 class="hero-title">{siteConfig.title}</h1>
+    <p class="hero-tagline">{siteConfig.tagline}</p>
+    <p class="hero-intro">{siteConfig.intro}</p>
+    <div class="hero-links">
+      <a class="text-link" href="/projects/">查看作品</a>
+      <a class="text-link" href="/blog/">阅读文章</a>
+      <a class="text-link" href={siteConfig.links.github} target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="featured-projects-heading">
+    <div class="section-header">
+      <h2 id="featured-projects-heading" class="section-title">精选作品</h2>
+      <a class="section-more" href="/projects/">全部作品 →</a>
+    </div>
+    <div class="project-grid">
+      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="recent-posts-heading">
+    <div class="section-header">
+      <h2 id="recent-posts-heading" class="section-title">近期文章</h2>
+      <a class="section-more" href="/blog/">全部文章 →</a>
+    </div>
+    <ul class="post-list">
+      {recentPosts.map((post) => <PostRow post={post} dateStyle="full" />)}
+    </ul>
+  </section>
+</BaseLayout>

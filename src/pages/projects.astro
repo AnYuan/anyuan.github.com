@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { siteConfig } from '../data/site';
+import { projects, projectGroupLabels, type ProjectGroup } from '../data/projects';
+
+const groups: ProjectGroup[] = ['product', 'open-source', 'experiment'];
+const groupedProjects = groups
+  .map((group) => ({
+    group,
+    label: projectGroupLabels[group],
+    items: projects.filter((p) => p.group === group),
+  }))
+  .filter((entry) => entry.items.length > 0);
+---
+
+<BaseLayout
+  title={`作品 — ${siteConfig.title}`}
+  description="Anyuan 公开发布的独立产品、开源项目与技术实验。"
+>
+  <header class="page-header">
+    <h1 class="page-title">作品</h1>
+    <p class="page-subtitle">
+      公开发布的独立产品、开源组件，以及长期关注的实验与学习仓库。
+    </p>
+  </header>
+
+  {
+    groupedProjects.map(({ label, items }) => (
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">{label}</h2>
+        </div>
+        <div class="project-list-stack">
+          {items.map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>

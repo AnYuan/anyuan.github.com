@@ -1,0 +1,41 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocHeadings.length >= 3;
+---
+
+{
+  showToc && (
+    <>
+      <details class="toc-mobile">
+        <summary>目录</summary>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <aside class="toc-desktop" aria-label="文章目录">
+        <div class="toc-sticky">
+          <p class="toc-heading">目录</p>
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </>
+  )
+}
