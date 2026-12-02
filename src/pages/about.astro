@@ -5,7 +5,7 @@ import { siteConfig } from '../data/site';
 
 <BaseLayout
   title={`关于 — ${siteConfig.title}`}
-  description={`关于 ${siteConfig.author}：个人介绍、关注方向与公开链接。`}
+  description={`关于 ${siteConfig.author}：个人介绍、工作经历、关注方向与公开链接。`}
 >
   <header class="page-header">
     <h1 class="page-title">关于</h1>
@@ -14,6 +14,30 @@ import { siteConfig } from '../data/site';
 
   <div class="prose">
     {siteConfig.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+    <h2 class="experience-heading">
+      <span>经历</span>
+      <a
+        class="experience-more"
+        href={siteConfig.links.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        完整履历见 LinkedIn ↗
+      </a>
+    </h2>
+    <ol class="experience-list">
+      {
+        siteConfig.experience.map((item) => (
+          <li class="experience-row">
+            <span class="experience-period">{item.period}</span>
+            <span class="experience-company">{item.company}</span>
+            <span class="experience-role">{item.role}</span>
+            <span class="experience-location">{item.location}</span>
+          </li>
+        ))
+      }
+    </ol>
 
     <h2>关注方向</h2>
     <ul class="about-list">

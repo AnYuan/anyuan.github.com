@@ -165,6 +165,24 @@ async function main() {
   assertSocialLinksInBlock(aboutFooterBlock, 'dist/about/index.html footer');
   assert(aboutFooterBlock.includes('href="/rss.xml"'), 'Missing RSS link in dist/about/index.html footer');
 
+  // Verify updated bio on Hero and 6 experience entries on About page
+  assert(
+    heroBlock.includes('微软（苏州）') && heroBlock.includes('Apple 平台'),
+    'Expected updated work experience bio (微软（苏州）, Apple 平台) in dist/index.html hero',
+  );
+  assert(aboutProseBlock.includes('完整履历见 LinkedIn ↗'), 'Missing "完整履历见 LinkedIn ↗" link in dist/about/index.html prose');
+  const requiredExperienceCompanies = [
+    '微软（中国）',
+    'Daimler AG',
+    '滴滴（DiDi）',
+    '百度（Baidu）',
+    'AIA · 高德 · 微博',
+    '东软（Neusoft）',
+  ];
+  for (const company of requiredExperienceCompanies) {
+    assert(aboutProseBlock.includes(company), `Missing experience entry "${company}" in dist/about/index.html prose`);
+  }
+
   // 3. Verify 40 published redirects -> /blog/<slug>/ and 7 draft redirects -> /blog/ + /archives/
   let verifiedPublishedRedirects = 0;
   for (const post of publishedPosts) {
@@ -263,6 +281,7 @@ async function main() {
   console.log(`- Legacy redirects verified: ${verifiedPublishedRedirects} published + ${verifiedDraftRedirects} draft -> /blog/ + /archives/`);
   console.log(`- QFrame 3D tags verified: Web, 3D`);
   console.log(`- Social links verified: GitHub, X, LinkedIn in Hero, About, and Footer (with RSS preserved)`);
+  console.log(`- Bio & Experience verified: updated Hero intro + 6 experience entries on About`);
   console.log(`- Privacy & banned strings check: 0 violations across ${srcFiles.length} src + ${distFiles.length} dist files`);
   console.log(`- Internal links & assets checked across ${htmlFiles.length} HTML files: 0 broken`);
   console.log(`- Core artifacts: rss.xml, sitemap-index.xml, 404.html, favicon.svg`);
