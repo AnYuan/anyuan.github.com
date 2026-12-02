@@ -72,14 +72,13 @@ export default function legacyRedirects(): AstroIntegration {
           .sort();
 
         const seenLegacyPaths = new Set<string>();
-        let generatedCount = 0;
+        let publishedRedirects = 0;
+        let draftRedirects = 0;
 
         for (const fileName of mdFiles) {
           const filePath = path.join(blogDir, fileName);
           const content = await fs.readFile(filePath, 'utf8');
-          const draft = extractFrontmatterValue(content, 'draft');
-          if (draft === 'true') continue;
-
+          const isDraft = extractFrontmatterValue(content, 'draft') === 'true';
           const legacyPath = extractFrontmatterValue(content, 'legacyPath');
           const title = extractFrontmatterValue(content, 'title') ?? undefined;
 
@@ -93,16 +92,21 @@ export default function legacyRedirects(): AstroIntegration {
           seenLegacyPaths.add(legacyPath);
 
           const slug = fileName.replace(/\.md$/, '');
-          const targetPath = `/blog/${slug}/`;
+          const targetPath = isDraft ? '/blog/' : `/blog/${slug}/`;
+          const redirectTitle = isDraft ? '文章归档' : title;
           const relativeDir = legacyPath.replace(/^\/+|\/+$/g, '');
           const redirectDir = path.join(outDir, relativeDir);
           await fs.mkdir(redirectDir, { recursive: true });
           await fs.writeFile(
             path.join(redirectDir, 'index.html'),
-            renderRedirectHtml(siteUrl, targetPath, title),
+            renderRedirectHtml(siteUrl, targetPath, redirectTitle),
             'utf8',
           );
-          generatedCount += 1;
+          if (isDraft) {
+            draftRedirects += 1;
+          } else {
+            publishedRedirects += 1;
+          }
         }
 
         // Also preserve legacy /archives/ route
@@ -114,7 +118,9 @@ export default function legacyRedirects(): AstroIntegration {
           'utf8',
         );
 
-        logger.info(`Generated ${generatedCount} legacy post redirects + /archives/ redirect.`);
+        logger.info(
+          `Generated ${publishedRedirects} published post redirects + ${draftRedirects} draft redirects -> /blog/ + /archives/ redirect.`,
+        );
       },
     },
   };

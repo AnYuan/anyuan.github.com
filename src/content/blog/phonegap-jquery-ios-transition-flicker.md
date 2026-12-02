@@ -5,7 +5,7 @@ description: "记录在 PhoneGap 与 jQuery Mobile 开发的 iOS 应用中，通
 category: "技术"
 tags: ["iOS", "PhoneGap"]
 legacyPath: "/2012/05/29/phonegap-jquery-iOS画面跳转闪烁问题解决/"
-draft: false
+draft: true
 ---
 
 > 注：本文写于 2012 年，文中涉及的 PhoneGap 与 jQuery Mobile 相关方案已较早期，内容经整理润色后归档保留。

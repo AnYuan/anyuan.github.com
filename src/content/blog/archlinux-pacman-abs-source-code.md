@@ -5,7 +5,7 @@ description: "记录在 Arch Linux 中通过 Arch Build System（ABS）、pacman
 category: "技术"
 tags: ["Linux", "工具"]
 legacyPath: "/2012/12/29/用pacman-从archlinux-中获取程序源代码/"
-draft: false
+draft: true
 ---
 
 > 注：本文写于 2012 年，文中涉及的 Arch Build System（`abs`）工具链已较早期并停止维护，内容经整理润色后归档保留。

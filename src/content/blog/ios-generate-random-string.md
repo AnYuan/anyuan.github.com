@@ -5,7 +5,7 @@ description: "使用 C 字符数组与 arc4random_uniform 在 Objective-C 中生
 category: "技术"
 tags: ["iOS", "Objective-C"]
 legacyPath: "/2013/01/18/iOS产生随机字符串/"
-draft: false
+draft: true
 ---
 
 在 Objective-C 中，可以使用 `arc4random_uniform` 生成指定长度（`NUMBER_OF_CHARS`）的随机大写字母字符串：

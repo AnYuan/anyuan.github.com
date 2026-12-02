@@ -5,7 +5,7 @@ description: "记录 iOS 7 下连续快速 push/pop 视图控制器引发 nested
 category: "技术"
 tags: ["iOS"]
 legacyPath: "/2014/02/19/iOS7-nested-push-animation-can-result-in-corrupted/"
-draft: false
+draft: true
 ---
 
 > 注：本文写于 2014 年，文中涉及的系统版本（iOS 7）与导航转场处理方式已较早期，内容经整理润色后归档保留。

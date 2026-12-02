@@ -77,32 +77,85 @@ async function main() {
     assert(stat.size > 0, `Empty output file: dist/${rel}`);
   }
 
-  // 2. Check exact blog post count === 47 including four-thousand-weeks
+  // 2. Check exact blog post count === 40 published + 7 drafts (47 total, including four-thousand-weeks)
   const mdFiles = (await fs.readdir(BLOG_SRC_DIR)).filter((f) => f.endsWith('.md')).sort();
-  assert(mdFiles.length === 47, `Expected 47 markdown posts in src/content/blog/, found ${mdFiles.length}`);
+  assert(mdFiles.length === 47, `Expected 47 total markdown files in src/content/blog/, found ${mdFiles.length}`);
 
-  const distBlogEntries = await fs.readdir(path.join(DIST_DIR, 'blog'), { withFileTypes: true });
-  const distPostSlugs = distBlogEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-  assert(distPostSlugs.length === 47, `Expected 47 built post directories in dist/blog/, found ${distPostSlugs.length}`);
-  assert(distPostSlugs.includes('four-thousand-weeks'), 'Missing recovered post dist/blog/four-thousand-weeks/');
-
-  // 3. Verify all 47 legacy redirects + /archives/
-  let verifiedRedirects = 0;
+  const publishedPosts = [];
+  const draftPosts = [];
   for (const mdFile of mdFiles) {
     const slug = mdFile.replace(/\.md$/, '');
     const content = await fs.readFile(path.join(BLOG_SRC_DIR, mdFile), 'utf8');
+    const isDraft = extractFrontmatterValue(content, 'draft') === 'true';
     const legacyPath = extractFrontmatterValue(content, 'legacyPath');
-    if (!legacyPath) continue;
-    assert(legacyPath.startsWith('/') && legacyPath.endsWith('/'), `Invalid legacyPath in ${mdFile}: ${legacyPath}`);
+    (isDraft ? draftPosts : publishedPosts).push({ mdFile, slug, legacyPath });
+  }
 
-    const redirectHtmlPath = path.join(DIST_DIR, legacyPath.replace(/^\/+|\/+$/g, ''), 'index.html');
+  assert(publishedPosts.length === 40, `Expected 40 published posts, found ${publishedPosts.length}`);
+  assert(draftPosts.length === 7, `Expected 7 draft posts, found ${draftPosts.length}`);
+
+  const distBlogEntries = await fs.readdir(path.join(DIST_DIR, 'blog'), { withFileTypes: true });
+  const distPostSlugs = distBlogEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  assert(distPostSlugs.length === 40, `Expected 40 built post directories in dist/blog/, found ${distPostSlugs.length}`);
+  assert(distPostSlugs.includes('four-thousand-weeks'), 'Missing recovered post dist/blog/four-thousand-weeks/');
+
+  for (const draft of draftPosts) {
+    assert(!distPostSlugs.includes(draft.slug), `Draft slug leaked into dist/blog/: ${draft.slug}`);
+  }
+
+  for (const rel of ['index.html', 'blog/index.html', 'rss.xml', 'sitemap-0.xml']) {
+    const body = await fs.readFile(path.join(DIST_DIR, rel), 'utf8');
+    for (const draft of draftPosts) {
+      assert(!body.includes(`/blog/${draft.slug}/`), `Draft URL /blog/${draft.slug}/ leaked into dist/${rel}`);
+    }
+  }
+
+  // Verify QFrame 3D has Web and 3D tags
+  for (const rel of ['index.html', 'projects/index.html']) {
+    const html = await fs.readFile(path.join(DIST_DIR, rel), 'utf8');
+    assert(
+      html.includes('QFrame 3D') && html.includes('<span>Web</span>') && html.includes('<span>3D</span>'),
+      `Expected QFrame 3D with Web and 3D tags in dist/${rel}`,
+    );
+  }
+
+  // 3. Verify 40 published redirects -> /blog/<slug>/ and 7 draft redirects -> /blog/ + /archives/
+  let verifiedPublishedRedirects = 0;
+  for (const post of publishedPosts) {
+    if (!post.legacyPath) continue;
+    assert(
+      post.legacyPath.startsWith('/') && post.legacyPath.endsWith('/'),
+      `Invalid legacyPath in ${post.mdFile}: ${post.legacyPath}`,
+    );
+    const redirectHtmlPath = path.join(DIST_DIR, post.legacyPath.replace(/^\/+|\/+$/g, ''), 'index.html');
     assert(await exists(redirectHtmlPath), `Missing legacy redirect in dist: ${redirectHtmlPath}`);
     const redirectHtml = await fs.readFile(redirectHtmlPath, 'utf8');
     assert(redirectHtml.includes('http-equiv="refresh"'), `Redirect missing meta refresh: ${redirectHtmlPath}`);
-    assert(redirectHtml.includes(`/blog/${slug}/`), `Redirect target mismatch in ${redirectHtmlPath}`);
-    verifiedRedirects += 1;
+    assert(redirectHtml.includes(`/blog/${post.slug}/`), `Redirect target mismatch in ${redirectHtmlPath}`);
+    verifiedPublishedRedirects += 1;
   }
-  assert(verifiedRedirects === 47, `Expected 47 legacy redirects verified, got ${verifiedRedirects}`);
+  assert(
+    verifiedPublishedRedirects === 40,
+    `Expected 40 published legacy redirects verified, got ${verifiedPublishedRedirects}`,
+  );
+
+  let verifiedDraftRedirects = 0;
+  for (const draft of draftPosts) {
+    if (!draft.legacyPath) continue;
+    const redirectHtmlPath = path.join(DIST_DIR, draft.legacyPath.replace(/^\/+|\/+$/g, ''), 'index.html');
+    assert(await exists(redirectHtmlPath), `Missing draft legacy redirect in dist: ${redirectHtmlPath}`);
+    const redirectHtml = await fs.readFile(redirectHtmlPath, 'utf8');
+    assert(redirectHtml.includes('http-equiv="refresh"'), `Draft redirect missing meta refresh: ${redirectHtmlPath}`);
+    assert(
+      redirectHtml.includes('url=/blog/"') && !redirectHtml.includes(`/blog/${draft.slug}/`),
+      `Draft redirect must target /blog/ without exposing draft slug: ${redirectHtmlPath}`,
+    );
+    verifiedDraftRedirects += 1;
+  }
+  assert(
+    verifiedDraftRedirects === 7,
+    `Expected 7 draft legacy redirects verified, got ${verifiedDraftRedirects}`,
+  );
 
   const archivesRedirect = path.join(DIST_DIR, 'archives', 'index.html');
   assert(await exists(archivesRedirect), 'Missing /archives/index.html redirect');
@@ -160,8 +213,9 @@ async function main() {
   assert(brokenRefs.length === 0, `Broken internal links/assets found:\n${brokenRefs.join('\n')}`);
 
   console.log(`Verification passed:`);
-  console.log(`- Blog posts built: ${distPostSlugs.length}/47 (including four-thousand-weeks)`);
-  console.log(`- Legacy redirects verified: 47 + /archives/`);
+  console.log(`- Blog posts built: ${distPostSlugs.length}/40 published (${draftPosts.length} drafts excluded, four-thousand-weeks included)`);
+  console.log(`- Legacy redirects verified: ${verifiedPublishedRedirects} published + ${verifiedDraftRedirects} draft -> /blog/ + /archives/`);
+  console.log(`- QFrame 3D tags verified: Web, 3D`);
   console.log(`- Privacy & banned strings check: 0 violations across ${srcFiles.length} src + ${distFiles.length} dist files`);
   console.log(`- Internal links & assets checked across ${htmlFiles.length} HTML files: 0 broken`);
   console.log(`- Core artifacts: rss.xml, sitemap-index.xml, 404.html, favicon.svg`);

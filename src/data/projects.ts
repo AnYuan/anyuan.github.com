@@ -29,7 +29,7 @@ export const projects: Project[] = [
     url: 'https://qframe3d.com',
     group: 'product',
     featured: true,
-    tech: ['iOS', '3D'],
+    tech: ['Web', '3D'],
     badge: '独立产品',
     linkLabel: 'qframe3d.com',
   },

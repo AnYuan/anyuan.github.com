@@ -5,7 +5,7 @@ description: "记录将基于 web.py 与 MySQL 的站点从 Linux 迁移至 Mac 
 category: "技术"
 tags: ["Linux", "工具"]
 legacyPath: "/2014/08/23/Linux-Web-py网站迁移Mac-OS-X/"
-draft: false
+draft: true
 ---
 
 > 注：本文写于 2014 年，文中涉及的系统环境（Mac OS X）、Python 2 生态（`web.py`、`MySQL_python`）及 Apache 2.2 配置语法已较早期，内容经整理润色后归档保留。

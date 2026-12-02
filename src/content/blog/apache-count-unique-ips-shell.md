@@ -5,7 +5,7 @@ description: "使用 awk、sort 与 wc 命令统计 Apache 访问日志中独立
 category: "技术"
 tags: ["Linux", "Shell"]
 legacyPath: "/2012/11/10/apache-统计网站独立访问ip数，linux-shell命令/"
-draft: false
+draft: true
 ---
 
 统计 Apache 访问日志中独立访问 IP 数的 Shell 命令如下：
