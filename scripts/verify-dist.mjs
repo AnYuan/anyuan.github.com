@@ -108,9 +108,9 @@ async function main() {
     assert(stat.size > 0, `Empty output file: dist/${rel}`);
   }
 
-  // 2. Check exact blog post count === 40 published + 7 drafts (47 total, including four-thousand-weeks)
+  // 2. Check dynamic blog post counts derived from src/content/blog/*.md frontmatter
   const mdFiles = (await fs.readdir(BLOG_SRC_DIR)).filter((f) => f.endsWith('.md')).sort();
-  assert(mdFiles.length === 47, `Expected 47 total markdown files in src/content/blog/, found ${mdFiles.length}`);
+  assert(mdFiles.length > 0, 'Expected at least 1 markdown file in src/content/blog/');
 
   const publishedPosts = [];
   const draftPosts = [];
@@ -122,16 +122,36 @@ async function main() {
     (isDraft ? draftPosts : publishedPosts).push({ mdFile, slug, legacyPath });
   }
 
-  assert(publishedPosts.length === 40, `Expected 40 published posts, found ${publishedPosts.length}`);
-  assert(draftPosts.length === 7, `Expected 7 draft posts, found ${draftPosts.length}`);
+  assert(publishedPosts.length > 0, 'Expected at least 1 published post in src/content/blog/');
+  assert(
+    publishedPosts.length + draftPosts.length === mdFiles.length,
+    `Post classification mismatch: ${publishedPosts.length} published + ${draftPosts.length} drafts !== ${mdFiles.length} total`,
+  );
 
   const distBlogEntries = await fs.readdir(path.join(DIST_DIR, 'blog'), { withFileTypes: true });
   const distPostSlugs = distBlogEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-  assert(distPostSlugs.length === 40, `Expected 40 built post directories in dist/blog/, found ${distPostSlugs.length}`);
+  assert(
+    distPostSlugs.length === publishedPosts.length,
+    `Expected ${publishedPosts.length} built post directories in dist/blog/, found ${distPostSlugs.length}`,
+  );
   assert(distPostSlugs.includes('four-thousand-weeks'), 'Missing recovered post dist/blog/four-thousand-weeks/');
+
+  for (const post of publishedPosts) {
+    assert(distPostSlugs.includes(post.slug), `Published post missing from dist/blog/: ${post.slug}`);
+  }
 
   for (const draft of draftPosts) {
     assert(!distPostSlugs.includes(draft.slug), `Draft slug leaked into dist/blog/: ${draft.slug}`);
+  }
+
+  const rssBody = await fs.readFile(path.join(DIST_DIR, 'rss.xml'), 'utf8');
+  const rssItemCount = (rssBody.match(/<item>/g) || []).length;
+  assert(
+    rssItemCount === publishedPosts.length,
+    `Expected ${publishedPosts.length} <item> entries in dist/rss.xml, found ${rssItemCount}`,
+  );
+  for (const post of publishedPosts) {
+    assert(rssBody.includes(`/blog/${post.slug}/`), `Published post /blog/${post.slug}/ missing from dist/rss.xml`);
   }
 
   for (const rel of ['index.html', 'blog/index.html', 'rss.xml', 'sitemap-0.xml']) {
@@ -183,7 +203,8 @@ async function main() {
     assert(aboutProseBlock.includes(company), `Missing experience entry "${company}" in dist/about/index.html prose`);
   }
 
-  // 3. Verify 40 published redirects -> /blog/<slug>/ and 7 draft redirects -> /blog/ + /archives/
+  // 3. Verify published legacy redirects -> /blog/<slug>/ and draft legacy redirects -> /blog/ + /archives/
+  const expectedPublishedRedirects = publishedPosts.filter((p) => Boolean(p.legacyPath)).length;
   let verifiedPublishedRedirects = 0;
   for (const post of publishedPosts) {
     if (!post.legacyPath) continue;
@@ -199,10 +220,11 @@ async function main() {
     verifiedPublishedRedirects += 1;
   }
   assert(
-    verifiedPublishedRedirects === 40,
-    `Expected 40 published legacy redirects verified, got ${verifiedPublishedRedirects}`,
+    verifiedPublishedRedirects === expectedPublishedRedirects,
+    `Expected ${expectedPublishedRedirects} published legacy redirects verified, got ${verifiedPublishedRedirects}`,
   );
 
+  const expectedDraftRedirects = draftPosts.filter((p) => Boolean(p.legacyPath)).length;
   let verifiedDraftRedirects = 0;
   for (const draft of draftPosts) {
     if (!draft.legacyPath) continue;
@@ -217,8 +239,8 @@ async function main() {
     verifiedDraftRedirects += 1;
   }
   assert(
-    verifiedDraftRedirects === 7,
-    `Expected 7 draft legacy redirects verified, got ${verifiedDraftRedirects}`,
+    verifiedDraftRedirects === expectedDraftRedirects,
+    `Expected ${expectedDraftRedirects} draft legacy redirects verified, got ${verifiedDraftRedirects}`,
   );
 
   const archivesRedirect = path.join(DIST_DIR, 'archives', 'index.html');
@@ -277,7 +299,8 @@ async function main() {
   assert(brokenRefs.length === 0, `Broken internal links/assets found:\n${brokenRefs.join('\n')}`);
 
   console.log(`Verification passed:`);
-  console.log(`- Blog posts built: ${distPostSlugs.length}/40 published (${draftPosts.length} drafts excluded, four-thousand-weeks included)`);
+  console.log(`- Blog posts built: ${distPostSlugs.length}/${publishedPosts.length} published (${draftPosts.length} drafts excluded, ${mdFiles.length} total, four-thousand-weeks included)`);
+  console.log(`- RSS items verified: ${rssItemCount}/${publishedPosts.length} published`);
   console.log(`- Legacy redirects verified: ${verifiedPublishedRedirects} published + ${verifiedDraftRedirects} draft -> /blog/ + /archives/`);
   console.log(`- QFrame 3D tags verified: Web, 3D`);
   console.log(`- Social links verified: GitHub, X, LinkedIn in Hero, About, and Footer (with RSS preserved)`);
