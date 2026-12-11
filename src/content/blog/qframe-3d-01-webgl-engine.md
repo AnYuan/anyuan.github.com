@@ -4,7 +4,7 @@ date: 2026-12-09T11:45:00+08:00
 description: "记录 QFrame 3D 从 0 到 1 的起点：为什么为一个儿童模块化攀爬架写浏览器 3D 搭建指南，以及本地 .qdf 解析、100% 程序化 WebGL 建模与防死锁分步规划背后的工程取舍。"
 category: "技术"
 tags: ["QFrame 3D", "WebGL", "Three.js", "独立开发"]
-draft: false
+draft: true
 ---
 
 这是《从 0 到 1 打造 QFrame 3D》系列的第一篇，主要记录这个产品为什么会诞生，以及最初用 WebGL 跑通核心 3D 引擎时做的几项架构取舍。

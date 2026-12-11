@@ -4,7 +4,7 @@ date: 2026-12-11T16:25:00+08:00
 description: "记录低客单价买断制独立产品首次启动海外付费搜索测流的完整过程：如何先算清 CPC 死线，用 Apple Ads 新客赠金做到零现金测试，在 Google Search Ads 后台拆掉四个默认烧钱坑，以及小众产品做防撞名否定词与轻量 UTM 归因的实战复盘。"
 category: "随笔"
 tags: ["QFrame 3D", "出海", "Apple Ads", "Google Ads", "独立开发"]
-draft: false
+draft: true
 ---
 
 上一篇刚记完 Web 站精修与原生 iPadOS 版上架 App Store，今天紧接着往前跨了一步：**第一次为 QFrame 3D 启动了海外付费搜索投放**——iPad App 跑 **Apple Ads Advanced**，Web 站跑 **Google Search Ads**。

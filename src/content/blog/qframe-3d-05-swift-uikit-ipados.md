@@ -4,7 +4,7 @@ date: 2026-12-11T12:00:00+08:00
 description: "记录 QFrame 3D 从 Web 走向原生 iPadOS 的工程实践：为什么放弃 WKWebView 套壳，如何将 2,176 行领域核心 1:1 移植到 Swift 并通过 494 份 Golden JSON 校验，以及纯 UIKit + SceneKit + StoreKit 2 的取舍。"
 category: "技术"
 tags: ["QFrame 3D", "Swift", "UIKit", "iPadOS"]
-draft: false
+draft: true
 ---
 
 这是《从 0 到 1 打造 QFrame 3D》系列的第五篇。Web 版刚跑到顺手，很快又做了一个旁人看起来有点“重”的决定：**不拿 `WKWebView` 套壳，直接用纯 Swift + UIKit 重写一遍原生 iPadOS 应用。**
