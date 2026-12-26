@@ -25,13 +25,24 @@ export const projects: Project[] = [
   {
     name: 'QFrame 3D',
     summary:
-      '兼容 Quadro（方宝）模块化攀爬架的 3D 分步搭建指南，涵盖 494+ 官方造型、本地 .qdf 模型解析与防死锁施工规划。',
+      '兼容 Quadro（方宝）模块化攀爬架的 3D 分步搭建工具，涵盖 530+ 款经典与原创造型、Web 免装即开与 iPhone / iPad 原生通用版（支持隔空手势操控与 Apple Silicon Mac 运行）、本地 .qdf 解析及中英德荷四语支持。',
     url: 'https://qframe3d.com',
     group: 'product',
     featured: true,
-    tech: ['Web', '3D'],
+    tech: ['Web', 'WebGL', 'Swift', 'iOS / iPadOS', '3D'],
     badge: '独立产品',
     linkLabel: 'qframe3d.com',
+  },
+  {
+    name: 'Visual Equations',
+    summary:
+      '代码驱动的双语可视化科普视频工程，基于 Remotion（React + TypeScript）与 Blender Cycles 硬件光追构建 4K60 动画与仿真管线，持续更新《金钱心理学》与《AI前沿》系列长片。',
+    url: 'https://www.youtube.com/@VisualEquations',
+    group: 'product',
+    featured: true,
+    tech: ['Remotion', 'TypeScript', 'Blender Cycles'],
+    badge: '视频工程',
+    linkLabel: 'YouTube',
   },
   {
     name: 'MarkdownKit',
