@@ -1,0 +1,59 @@
+---
+import BlogPostView from '../../../views/BlogPostView.astro';
+import {
+  NON_DEFAULT_LOCALES,
+  buildAlternateLinks,
+  type AlternateLink,
+  type Locale,
+  type NonDefaultLocale,
+} from '../../../i18n/config';
+import {
+  getAllPublishedPosts,
+  getPostAlternatePaths,
+  getPostLocale,
+  getPostSlug,
+  getTranslationMap,
+  resolvePostLanguageLinks,
+  type BlogPost,
+} from '../../../utils/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPublishedPosts();
+  const translationMap = getTranslationMap(allPosts);
+
+  return NON_DEFAULT_LOCALES.flatMap((lang) => {
+    const localePosts = allPosts.filter((post) => getPostLocale(post) === lang);
+    return localePosts.map((post, index) => ({
+      params: { lang, slug: getPostSlug(post) },
+      props: {
+        lang,
+        post,
+        newerPost: index > 0 ? localePosts[index - 1] : null,
+        olderPost: index < localePosts.length - 1 ? localePosts[index + 1] : null,
+        alternates: buildAlternateLinks(getPostAlternatePaths(post, translationMap)),
+        languageLinks: resolvePostLanguageLinks(post, translationMap),
+      },
+    }));
+  });
+}
+
+interface Props {
+  lang: NonDefaultLocale;
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+  alternates: AlternateLink[];
+  languageLinks: Record<Locale, string>;
+}
+
+const { lang, post, newerPost, olderPost, alternates, languageLinks } = Astro.props;
+---
+
+<BlogPostView
+  locale={lang}
+  post={post}
+  newerPost={newerPost}
+  olderPost={olderPost}
+  alternates={alternates}
+  languageLinks={languageLinks}
+/>

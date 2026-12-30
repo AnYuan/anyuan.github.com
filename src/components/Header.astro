@@ -1,11 +1,23 @@
 ---
-import { siteConfig } from '../data/site';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { localePath, type Locale } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { getSiteLocale, siteConfig } from '../data/site';
 
+interface Props {
+  locale: Locale;
+  languageLinks: Record<Locale, string>;
+}
+
+const { locale, languageLinks } = Astro.props;
 const pathname = Astro.url.pathname;
+const localeSite = getSiteLocale(locale);
+const t = ui[locale];
+const homeHref = localePath(locale, '/');
 
 function isNavActive(href: string): boolean {
-  if (href === '/') {
-    return pathname === '/';
+  if (href === homeHref) {
+    return pathname === homeHref;
   }
   return pathname.startsWith(href);
 }
@@ -13,11 +25,11 @@ function isNavActive(href: string): boolean {
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="site-brand" href="/">{siteConfig.title}</a>
+    <a class="site-brand" href={homeHref}>{siteConfig.title}</a>
     <div class="header-right">
-      <nav class="site-nav" aria-label="主导航">
+      <nav class="site-nav" aria-label={t.nav.mainLabel}>
         {
-          siteConfig.nav.map((item) => (
+          localeSite.nav.map((item) => (
             <a
               href={item.href}
               class:list={['nav-link', { 'is-active': isNavActive(item.href) }]}
@@ -28,21 +40,24 @@ function isNavActive(href: string): boolean {
           ))
         }
       </nav>
-      <button
-        type="button"
-        class="theme-toggle"
-        id="theme-toggle"
-        aria-label="切换明暗主题"
-        title="切换明暗主题"
-      >
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      </button>
+      <div class="header-controls">
+        <LanguageSwitcher locale={locale} languageLinks={languageLinks} />
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label={t.nav.switchTheme}
+          title={t.nav.switchTheme}
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 </header>

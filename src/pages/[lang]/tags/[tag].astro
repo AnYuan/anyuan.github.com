@@ -1,0 +1,55 @@
+---
+import TagView from '../../../views/TagView.astro';
+import {
+  NON_DEFAULT_LOCALES,
+  buildAlternateLinks,
+  type AlternateLink,
+  type Locale,
+  type NonDefaultLocale,
+} from '../../../i18n/config';
+import {
+  getAllPublishedPosts,
+  getPostLocale,
+  getTagLocalePaths,
+  resolveTagLanguageLinks,
+  type BlogPost,
+} from '../../../utils/posts';
+import { collectTags, getTagSlug, type TagInfo } from '../../../utils/tags';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPublishedPosts();
+
+  return NON_DEFAULT_LOCALES.flatMap((lang) => {
+    const localePosts = allPosts.filter((post) => getPostLocale(post) === lang);
+    const tags = collectTags(localePosts, lang);
+    return tags.map((tagInfo) => {
+      const tagLocalePaths = getTagLocalePaths(tagInfo.slug, allPosts, getTagSlug);
+      return {
+        params: { lang, tag: tagInfo.slug },
+        props: {
+          lang,
+          tagInfo,
+          alternates: buildAlternateLinks(tagLocalePaths),
+          languageLinks: resolveTagLanguageLinks(tagInfo.slug, tagLocalePaths),
+        },
+      };
+    });
+  });
+}
+
+interface Props {
+  lang: NonDefaultLocale;
+  tagInfo: TagInfo<BlogPost>;
+  alternates: AlternateLink[];
+  languageLinks: Record<Locale, string>;
+}
+
+const { lang, tagInfo, alternates, languageLinks } = Astro.props;
+---
+
+<TagView
+  locale={lang}
+  tagInfo={tagInfo}
+  alternates={alternates}
+  languageLinks={languageLinks}
+/>

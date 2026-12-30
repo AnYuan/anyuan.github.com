@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostRow from '../components/PostRow.astro';
+import {
+  buildAllLocaleAlternates,
+  buildAllLocaleLinks,
+  localePath,
+  type Locale,
+} from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { getSiteLocale, siteConfig } from '../data/site';
+import { projects } from '../data/projects';
+import { getPublishedPosts } from '../utils/posts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const localeSite = getSiteLocale(locale);
+const t = ui[locale];
+const alternates = buildAllLocaleAlternates('/');
+const languageLinks = buildAllLocaleLinks('/');
+
+const featuredProjects = projects.filter((p) => p.featured);
+const localePosts = await getPublishedPosts(locale);
+const isFallbackPosts = locale !== 'zh' && localePosts.length === 0;
+const recentPosts = (isFallbackPosts ? await getPublishedPosts('zh') : localePosts).slice(0, 10);
+---
+
+<BaseLayout
+  locale={locale}
+  title={localeSite.siteTitle}
+  description={localeSite.description}
+  alternates={alternates}
+  languageLinks={languageLinks}
+>
+  <section class="hero">
+    <h1 class="hero-title">{siteConfig.title}</h1>
+    <p class="hero-tagline">{siteConfig.tagline}</p>
+    <p class="hero-intro">{localeSite.intro}</p>
+    <div class="hero-links">
+      <a class="text-link" href={localePath(locale, '/projects/')}>{t.home.viewProjects}</a>
+      <a class="text-link" href={localePath(locale, '/blog/')}>{t.home.readPosts}</a>
+      {
+        siteConfig.socialLinks.map((item) => (
+          <a class="text-link" href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="featured-projects-heading">
+    <div class="section-header">
+      <h2 id="featured-projects-heading" class="section-title">{t.home.featuredProjects}</h2>
+      <a class="section-more" href={localePath(locale, '/projects/')}>{t.home.allProjects}</a>
+    </div>
+    <div class="project-grid">
+      {featuredProjects.map((project) => <ProjectCard project={project} locale={locale} />)}
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="recent-posts-heading">
+    <div class="section-header">
+      <h2 id="recent-posts-heading" class="section-title">{t.home.recentPosts}</h2>
+      <a class="section-more" href={localePath(locale, '/blog/')}>{t.home.allPosts}</a>
+    </div>
+    {isFallbackPosts && t.home.fallbackNotice && (
+      <p class="locale-archive-note">{t.home.fallbackNotice}</p>
+    )}
+    <ul class="post-list">
+      {
+        recentPosts.map((post) => (
+          <PostRow
+            post={post}
+            locale={locale}
+            dateStyle="full"
+            showLangBadge={isFallbackPosts}
+          />
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

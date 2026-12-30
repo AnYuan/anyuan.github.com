@@ -1,0 +1,89 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { localePath, type AlternateLink, type Locale } from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { siteConfig } from '../data/site';
+import {
+  estimateReadingTime,
+  formatDate,
+  getPostUrl,
+  type BlogPost,
+} from '../utils/posts';
+import { getTagDisplayName, getTagSlug } from '../utils/tags';
+
+interface Props {
+  locale: Locale;
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+  alternates: AlternateLink[];
+  languageLinks: Record<Locale, string>;
+}
+
+const { locale, post, newerPost, olderPost, alternates, languageLinks } = Astro.props;
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingTime(post.body ?? '');
+const t = ui[locale];
+const categoryLabel = t.blog.categories[post.data.category];
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${post.data.title} — ${siteConfig.title}`}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+  alternates={alternates}
+  languageLinks={languageLinks}
+>
+  <article class="post-layout">
+    <header class="post-header">
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span>·</span>
+        <span>{categoryLabel}</span>
+        <span>·</span>
+        <span>{t.post.readingTime(readingMinutes)}</span>
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <div class="post-tags">
+            {post.data.tags.map((tag) => (
+              <a class="tag-chip" href={localePath(locale, `/tags/${getTagSlug(tag)}/`)}>
+                {getTagDisplayName(tag, locale)}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <TableOfContents headings={headings} locale={locale} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      (newerPost || olderPost) && (
+        <nav class="post-nav" aria-label={t.post.adjacentNavLabel}>
+          {newerPost && (
+            <a class="post-nav-item" href={getPostUrl(newerPost)}>
+              <span class="post-nav-label">{t.post.newerPost}</span>
+              <span class="post-nav-title">{newerPost.data.title}</span>
+            </a>
+          )}
+          {olderPost && (
+            <a class="post-nav-item is-next" href={getPostUrl(olderPost)}>
+              <span class="post-nav-label">{t.post.olderPost}</span>
+              <span class="post-nav-title">{olderPost.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
