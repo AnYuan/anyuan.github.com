@@ -30,8 +30,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Type and Astro check
+        run: npm run check
+
       - name: Build static site
         run: npm run build
+
+      - name: Verify built output
+        run: npm run verify
+
+      - name: Run unit tests if present
+        shell: bash
+        run: |
+          shopt -s nullglob
+          test_files=(tests/*.test.ts tests/*.test.mts tests/*.test.mjs tests/*.test.js)
+          if [ ${#test_files[@]} -gt 0 ]; then
+            node --test "${test_files[@]}"
+          else
+            echo "No unit test files in tests/ yet; skipping node --test."
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

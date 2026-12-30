@@ -1,0 +1,86 @@
+---
+import {
+  HTML_LANG,
+  LOCALES,
+  LOCALE_NATIVE_NAMES,
+  LOCALE_SHORT_LABELS,
+  type Locale,
+} from '../i18n/config';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  languageLinks: Record<Locale, string>;
+}
+
+const { locale, languageLinks } = Astro.props;
+const label = ui[locale].nav.switchLanguage;
+---
+
+<details class="lang-switcher" data-lang-switcher>
+  <summary class="lang-switcher-btn" aria-label={label} title={label}>
+    <span>{LOCALE_SHORT_LABELS[locale]}</span>
+    <svg
+      class="lang-switcher-caret"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 4.5 6 7.5 9 4.5" />
+    </svg>
+  </summary>
+  <ul class="lang-switcher-menu" role="list">
+    {
+      LOCALES.map((loc) => {
+        const isCurrent = loc === locale;
+        return (
+          <li>
+            <a
+              class:list={['lang-switcher-option', { 'is-current': isCurrent }]}
+              href={languageLinks[loc]}
+              hreflang={HTML_LANG[loc]}
+              lang={HTML_LANG[loc]}
+              aria-current={isCurrent ? 'true' : undefined}
+            >
+              <span class="lang-switcher-option-code">{LOCALE_SHORT_LABELS[loc]}</span>
+              <span>{LOCALE_NATIVE_NAMES[loc]}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</details>
+
+<script is:inline>
+  (function () {
+    if (window.__langSwitcherInitialized) return;
+    window.__langSwitcherInitialized = true;
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      var switchers = document.querySelectorAll('details[data-lang-switcher]');
+      switchers.forEach(function (el) {
+        if (!el.open) return;
+        if (target instanceof Node && el.contains(target)) return;
+        el.open = false;
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      var openSwitchers = document.querySelectorAll('details[data-lang-switcher][open]');
+      openSwitchers.forEach(function (el) {
+        el.open = false;
+        var summary = el.querySelector('summary');
+        if (summary instanceof HTMLElement) {
+          summary.focus();
+        }
+      });
+    });
+  })();
+</script>

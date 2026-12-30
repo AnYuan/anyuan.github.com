@@ -11,6 +11,8 @@ const blog = defineCollection({
     description: z.string(),
     category: z.enum(['技术', '读书', '随笔']),
     tags: z.array(z.string()).default([]),
+    lang: z.enum(['zh', 'en', 'de', 'nl']).optional(),
+    translationKey: z.string().min(1).optional(),
     legacyPath: z.string().regex(/^\/.*\/$/).optional(),
     draft: z.boolean().default(false),
   }),

@@ -1,5 +1,12 @@
 ---
+import { rssPath, type Locale } from '../i18n/config';
 import { siteConfig } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 ---
 
 <footer class="site-footer">
@@ -13,7 +20,7 @@ import { siteConfig } from '../data/site';
           </a>
         ))
       }
-      <a href={siteConfig.links.rss}>RSS</a>
+      <a href={rssPath(locale)}>RSS</a>
     </div>
   </div>
 </footer>

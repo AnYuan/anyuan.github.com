@@ -51,16 +51,17 @@ function renderRedirectHtml(siteUrl: string, targetPath: string, title?: string)
 
 export default function legacyRedirects(): AstroIntegration {
   let rootDir = process.cwd();
-  let siteUrl = 'https://anyuan.github.io';
+  let siteUrl = '';
 
   return {
     name: 'legacy-redirects',
     hooks: {
       'astro:config:done': ({ config }) => {
         rootDir = fileURLToPath(config.root);
-        if (config.site) {
-          siteUrl = config.site;
+        if (!config.site) {
+          throw new Error('legacy-redirects requires "site" to be configured in astro.config.mjs');
         }
+        siteUrl = config.site;
       },
       'astro:build:done': async ({ dir, logger }) => {
         const outDir = fileURLToPath(dir);

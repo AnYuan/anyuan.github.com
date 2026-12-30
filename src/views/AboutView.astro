@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  buildAllLocaleAlternates,
+  buildAllLocaleLinks,
+  localePath,
+  rssPath,
+  type Locale,
+} from '../i18n/config';
+import { ui } from '../i18n/ui';
+import { getSiteLocale, siteConfig } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const localeSite = getSiteLocale(locale);
+const t = ui[locale].about;
+const alternates = buildAllLocaleAlternates('/about/');
+const languageLinks = buildAllLocaleLinks('/about/');
+const projectsHref = localePath(locale, '/projects/');
+const localeRssHref = rssPath(locale);
+const sep = locale === 'zh' ? '：' : ': ';
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.metaTitle}
+  description={t.metaDescription}
+  alternates={alternates}
+  languageLinks={languageLinks}
+>
+  <header class="page-header">
+    <h1 class="page-title">{t.pageTitle}</h1>
+    <p class="page-subtitle">{siteConfig.tagline}</p>
+  </header>
+
+  <div class="prose">
+    {localeSite.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+    <h2 class="experience-heading">
+      <span>{t.experienceHeading}</span>
+      <a
+        class="experience-more"
+        href={siteConfig.links.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t.fullResume}
+      </a>
+    </h2>
+    <ol class="experience-list">
+      {
+        localeSite.experience.map((item) => (
+          <li class="experience-row">
+            <span class="experience-period">{item.period}</span>
+            <span class="experience-company">{item.company}</span>
+            <span class="experience-role">{item.role}</span>
+            <span class="experience-location">{item.location}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2>{t.interestsHeading}</h2>
+    <ul class="about-list">
+      {localeSite.interests.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <h2>{t.linksHeading}</h2>
+    <ul>
+      {
+        siteConfig.socialLinks.map((item) => (
+          <li>
+            {item.label}{sep}
+            <a href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.display}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        {t.projectsLinkLabel}<a href={projectsHref}>{projectsHref}</a>
+      </li>
+      <li>
+        {t.rssLinkLabel}<a href={localeRssHref}>{localeRssHref}</a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

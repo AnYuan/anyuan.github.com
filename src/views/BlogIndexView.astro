@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import {
+  buildAllLocaleAlternates,
+  buildAllLocaleLinks,
+  localePath,
+  type Locale,
+} from '../i18n/config';
+import { ui, type PostCategory } from '../i18n/ui';
+import {
+  getAllPublishedPosts,
+  getPostLocale,
+  getPostTranslationKey,
+  groupPostsByYear,
+} from '../utils/posts';
+import { collectTags } from '../utils/tags';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale].blog;
+const alternates = buildAllLocaleAlternates('/blog/');
+const languageLinks = buildAllLocaleLinks('/blog/');
+
+const allPosts = await getAllPublishedPosts();
+const localePosts = allPosts.filter((post) => getPostLocale(post) === locale);
+const zhPosts = allPosts.filter((post) => getPostLocale(post) === 'zh');
+
+const isFallbackArchive = locale !== 'zh' && localePosts.length === 0;
+const primaryPosts = isFallbackArchive ? zhPosts : localePosts;
+const yearGroups = groupPostsByYear(primaryPosts);
+const tags = isFallbackArchive ? [] : collectTags(localePosts, locale);
+
+const translatedKeys = new Set(localePosts.map((post) => getPostTranslationKey(post)));
+const untranslatedZhPosts =
+  locale !== 'zh' && localePosts.length > 0
+    ? zhPosts.filter((post) => !translatedKeys.has(getPostTranslationKey(post)))
+    : [];
+
+const categoryKeys: PostCategory[] = ['技术', '读书', '随笔'];
+const categoryCounts = new Map<string, number>([['all', primaryPosts.length]]);
+for (const post of primaryPosts) {
+  categoryCounts.set(post.data.category, (categoryCounts.get(post.data.category) ?? 0) + 1);
+}
+
+const metaDescription = isFallbackArchive
+  ? t.fallbackMetaDescription(zhPosts.length)
+  : t.metaDescription(primaryPosts.length);
+const subtitle = isFallbackArchive
+  ? t.fallbackSubtitle(zhPosts.length)
+  : t.subtitle(primaryPosts.length);
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.metaTitle}
+  description={metaDescription}
+  alternates={alternates}
+  languageLinks={languageLinks}
+>
+  <header class="page-header">
+    <h1 class="page-title">{t.pageTitle}</h1>
+    <p class:list={['page-subtitle', { 'locale-archive-note': isFallbackArchive }]}>
+      {subtitle}
+    </p>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label={t.filterLabel}>
+    <button
+      type="button"
+      class="filter-btn is-active"
+      data-filter="all"
+      aria-pressed="true"
+    >
+      {t.allCategory} ({categoryCounts.get('all') ?? 0})
+    </button>
+    {
+      categoryKeys.map((cat) => (
+        <button
+          type="button"
+          class="filter-btn"
+          data-filter={cat}
+          aria-pressed="false"
+        >
+          {t.categories[cat]} ({categoryCounts.get(cat) ?? 0})
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    !isFallbackArchive && tags.length > 0 && (
+      <div class="tag-cloud" aria-label={t.tagCloudLabel}>
+        {tags.map((tag) => (
+          <a class="tag-chip" href={localePath(locale, `/tags/${tag.slug}/`)}>
+            <span>{tag.name}</span>
+            <span class="tag-chip-count">{tag.count}</span>
+          </a>
+        ))}
+      </div>
+    )
+  }
+
+  <div
+    id="archive-list"
+    data-unit-singular={t.countSingular}
+    data-unit-plural={t.countPlural}
+  >
+    {
+      yearGroups.map(({ year, posts: yearPosts }) => (
+        <section class="year-group" data-year={year}>
+          <h2 class="year-heading">
+            <span>{year}</span>
+            <span class="year-count" data-year-count>{t.formatCount(yearPosts.length)}</span>
+          </h2>
+          <ul class="post-list">
+            {yearPosts.map((post) => (
+              <PostRow
+                post={post}
+                locale={locale}
+                dateStyle="short"
+                showLangBadge={isFallbackArchive}
+              />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  {
+    untranslatedZhPosts.length > 0 && (
+      <section class="original-archive">
+        <details>
+          <summary>{t.originalArchiveHeading(untranslatedZhPosts.length)}</summary>
+          <p class="locale-archive-note">{t.originalArchiveNote}</p>
+          <ul class="post-list">
+            {untranslatedZhPosts.map((post) => (
+              <PostRow
+                post={post}
+                locale={locale}
+                dateStyle="full"
+                showLangBadge={true}
+              />
+            ))}
+          </ul>
+        </details>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var listEl = document.getElementById('archive-list');
+    var buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    var yearGroups = listEl ? Array.from(listEl.querySelectorAll('.year-group')) : [];
+    if (!listEl || !buttons.length || !yearGroups.length) return;
+
+    var unitSingular = listEl.getAttribute('data-unit-singular') || ' post';
+    var unitPlural = listEl.getAttribute('data-unit-plural') || ' posts';
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var selected = btn.getAttribute('data-filter') || 'all';
+        buttons.forEach(function (other) {
+          var active = other === btn;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        yearGroups.forEach(function (group) {
+          var rows = Array.from(group.querySelectorAll('.post-row'));
+          var visibleCount = 0;
+          rows.forEach(function (row) {
+            var cat = row.getAttribute('data-category');
+            var show = selected === 'all' || cat === selected;
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount += 1;
+          });
+          group.style.display = visibleCount > 0 ? '' : 'none';
+          var countEl = group.querySelector('[data-year-count]');
+          if (countEl) {
+            countEl.textContent = visibleCount + (visibleCount === 1 ? unitSingular : unitPlural);
+          }
+        });
+      });
+    });
+  })();
+</script>
