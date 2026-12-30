@@ -11,6 +11,7 @@ import {
 } from '../src/i18n/config.ts';
 import { collectTags, getTagDisplayName, getTagSlug } from '../src/i18n/tags.ts';
 import {
+  estimateReadingTime,
   filterPublishedPosts,
   getPostLocale,
   getPostSlug,
@@ -194,4 +195,47 @@ test('all published blog posts produce zero tag slug collisions', async () => {
   );
   const uniqueSlugs = new Set(collected.map((tag) => tag.slug));
   assert.equal(uniqueSlugs.size, collected.length);
+});
+
+test('estimateReadingTime preserves German and Dutch diacritic words and mixes CJK + Latin', () => {
+  const germanWords = ['Übersetzung', 'Größe', 'für', 'Möglichkeit', 'Prüfung', 'geïnspireerd', 'coördinatie'];
+  const text180 = Array.from({ length: 180 }, (_, i) => germanWords[i % germanWords.length]).join(' ');
+  assert.equal(estimateReadingTime(text180), 1);
+
+  const text250 = Array.from({ length: 250 }, (_, i) => germanWords[i % germanWords.length]).join(' ');
+  assert.equal(estimateReadingTime(text250), 2);
+
+  // 200 CJK chars (~0.57 min) + 120 Latin accented words (0.60 min) => ceil(1.17) = 2 min
+  const mixed = `${'文'.repeat(200)} ${Array.from({ length: 120 }, () => 'Übersetzung').join(' ')}`;
+  assert.equal(estimateReadingTime(mixed), 2);
+});
+
+test('collectTags allows registered multilingual aliases and mixed case while rejecting unexpected collisions', () => {
+  const aliased = collectTags(
+    [
+      { data: { tags: ['独立开发', 'WebGL'] } },
+      { data: { tags: ['Indie Dev', 'webgl'] } },
+      { data: { tags: ['indie-dev'] } },
+    ],
+    'en',
+  );
+
+  const indie = aliased.find((tag) => tag.slug === 'indie-dev');
+  const webgl = aliased.find((tag) => tag.slug === 'webgl');
+  assert.ok(indie);
+  assert.equal(indie.name, 'Indie Dev');
+  assert.equal(indie.count, 3);
+  assert.ok(webgl);
+  assert.equal(webgl.name, 'WebGL');
+  assert.equal(webgl.count, 2);
+
+  assert.throws(() =>
+    collectTags(
+      [
+        { data: { tags: ['foo!'] } },
+        { data: { tags: ['foo?'] } },
+      ],
+      'en',
+    ),
+  );
 });

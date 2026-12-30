@@ -208,7 +208,8 @@ export const ui: Record<Locale, UiMessages> = {
       countSingular: ' post',
       countPlural: ' posts',
       formatCount: (count) => `${count} ${count === 1 ? 'post' : 'posts'}`,
-      originalArchiveHeading: (count) => `Original Chinese archive (${count} posts)`,
+      originalArchiveHeading: (count) =>
+        `Original Chinese archive (${count} ${count === 1 ? 'post' : 'posts'})`,
       originalArchiveNote: 'Earlier posts without an English translation link directly to the Chinese originals.',
     },
     post: {
@@ -277,7 +278,7 @@ export const ui: Record<Locale, UiMessages> = {
       fallbackMetaDescription: (zhCount) =>
         `Ausgewählte deutsche Übersetzungen folgen bald. Alle ${zhCount} chinesischen Originalbeiträge sind hier verlinkt.`,
       fallbackSubtitle: (zhCount) =>
-        `Ausgewählte deutsche Übersetzungen sind in Vorbereitung. Unten findest du alle ${zhCount} chinesischen Originalbeiträge.`,
+        `Ausgewählte deutsche Übersetzungen sind in Vorbereitung. Unten sind alle ${zhCount} chinesischen Originalbeiträge verlinkt.`,
       filterLabel: 'Nach Kategorie filtern',
       allCategory: 'Alle',
       categories: {
@@ -289,7 +290,8 @@ export const ui: Record<Locale, UiMessages> = {
       countSingular: ' Beitrag',
       countPlural: ' Beiträge',
       formatCount: (count) => `${count} ${count === 1 ? 'Beitrag' : 'Beiträge'}`,
-      originalArchiveHeading: (count) => `Chinesisches Originalarchiv (${count} Beiträge)`,
+      originalArchiveHeading: (count) =>
+        `Chinesisches Originalarchiv (${count} ${count === 1 ? 'Beitrag' : 'Beiträge'})`,
       originalArchiveNote: 'Ältere Beiträge ohne deutsche Übersetzung führen direkt zum chinesischen Original.',
     },
     post: {
@@ -331,7 +333,7 @@ export const ui: Record<Locale, UiMessages> = {
       recentPosts: 'Recente artikelen',
       allPosts: 'Alle artikelen →',
       fallbackNotice:
-        'Geselecteerde Nederlandse vertalingen zijn onderweg. De recente berichten hieronder linken direct naar de Chinese originelen.',
+        'Geselecteerde Nederlandse vertalingen zijn onderweg. De recente artikelen hieronder linken direct naar de Chinese originelen.',
     },
     projects: {
       pageTitle: 'Projecten',
@@ -371,8 +373,9 @@ export const ui: Record<Locale, UiMessages> = {
       countSingular: ' artikel',
       countPlural: ' artikelen',
       formatCount: (count) => `${count} ${count === 1 ? 'artikel' : 'artikelen'}`,
-      originalArchiveHeading: (count) => `Oorspronkelijk Chinees archief (${count} artikelen)`,
-      originalArchiveNote: 'Oudere berichten zonder Nederlandse vertaling linken direct naar het Chinese origineel.',
+      originalArchiveHeading: (count) =>
+        `Oorspronkelijk Chinees archief (${count} ${count === 1 ? 'artikel' : 'artikelen'})`,
+      originalArchiveNote: 'Oudere artikelen zonder Nederlandse vertaling linken direct naar het Chinese origineel.',
     },
     post: {
       readingTime: (minutes) => `Ongeveer ${minutes} min leestijd`,

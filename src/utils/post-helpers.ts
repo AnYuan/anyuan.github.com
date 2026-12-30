@@ -175,7 +175,7 @@ export function estimateReadingTime(body: string): number {
   const cjkMatches = plain.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g);
   const cjkCount = cjkMatches ? cjkMatches.length : 0;
   const nonCjk = plain.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ');
-  const wordMatches = nonCjk.match(/[A-Za-z0-9_]+/g);
+  const wordMatches = nonCjk.match(/[\p{L}\p{N}_]+/gu);
   const wordCount = wordMatches ? wordMatches.length : 0;
 
   const minutes = Math.ceil(cjkCount / 350 + wordCount / 200);

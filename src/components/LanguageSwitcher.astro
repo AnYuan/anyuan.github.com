@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { locale, languageLinks } = Astro.props;
-const label = ui[locale].nav.switchLanguage;
+const label = `${ui[locale].nav.switchLanguage} (${LOCALE_NATIVE_NAMES[locale]})`;
 ---
 
 <details class="lang-switcher" data-lang-switcher>

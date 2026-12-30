@@ -1,5 +1,5 @@
 ---
-import { LOCALE_SHORT_LABELS, type Locale } from '../i18n/config';
+import { HTML_LANG, LOCALE_SHORT_LABELS, type Locale } from '../i18n/config';
 import { ui } from '../i18n/ui';
 import { formatDate, getPostLocale, getPostUrl, type BlogPost } from '../utils/posts';
 
@@ -12,6 +12,7 @@ interface Props {
 
 const { post, locale, dateStyle = 'full', showLangBadge = false } = Astro.props;
 const postLocale = getPostLocale(post);
+const isCrossLocale = postLocale !== locale;
 const categoryLabel = ui[locale].blog.categories[post.data.category];
 ---
 
@@ -20,7 +21,12 @@ const categoryLabel = ui[locale].blog.categories[post.data.category];
     {formatDate(post.data.date, dateStyle)}
   </time>
   <span class="post-row-title-wrap">
-    <a class="post-row-title" href={getPostUrl(post)}>
+    <a
+      class="post-row-title"
+      href={getPostUrl(post)}
+      lang={isCrossLocale ? HTML_LANG[postLocale] : undefined}
+      hreflang={isCrossLocale ? HTML_LANG[postLocale] : undefined}
+    >
       {post.data.title}
     </a>
     {showLangBadge && (

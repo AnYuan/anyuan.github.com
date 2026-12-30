@@ -45,6 +45,7 @@ const categoryCounts = new Map<string, number>([['all', primaryPosts.length]]);
 for (const post of primaryPosts) {
   categoryCounts.set(post.data.category, (categoryCounts.get(post.data.category) ?? 0) + 1);
 }
+const visibleCategoryKeys = categoryKeys.filter((cat) => (categoryCounts.get(cat) ?? 0) > 0);
 
 const metaDescription = isFallbackArchive
   ? t.fallbackMetaDescription(zhPosts.length)
@@ -78,7 +79,7 @@ const subtitle = isFallbackArchive
       {t.allCategory} ({categoryCounts.get('all') ?? 0})
     </button>
     {
-      categoryKeys.map((cat) => (
+      visibleCategoryKeys.map((cat) => (
         <button
           type="button"
           class="filter-btn"

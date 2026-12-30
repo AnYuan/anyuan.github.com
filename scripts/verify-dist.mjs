@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { getTagSlug } from '../src/i18n/tags.ts';
+import { collectTags, getTagSlug } from '../src/i18n/tags.ts';
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
@@ -174,6 +174,25 @@ async function exists(targetPath) {
   }
 }
 
+function forbiddenUrlsForDraft(draft) {
+  if (draft.locale === 'zh') {
+    return LOCALES.map((loc) => (loc === 'zh' ? `/blog/${draft.slug}/` : `/${loc}/blog/${draft.slug}/`));
+  }
+  return [`/${draft.locale}/blog/${draft.slug}/`];
+}
+
+function assertNoAutoRedirect(text, sourceLabel) {
+  const lower = text.toLowerCase();
+  assert(
+    !lower.includes('navigator.language'),
+    `Auto-redirect violation: "navigator.language" found in ${sourceLabel}`,
+  );
+  assert(
+    !lower.includes('accept-language'),
+    `Auto-redirect violation: "accept-language" found in ${sourceLabel}`,
+  );
+}
+
 async function scanBlogSources() {
   const allFiles = (await walkFiles(BLOG_SRC_DIR))
     .filter((filePath) => filePath.endsWith('.md'))
@@ -209,6 +228,9 @@ async function scanBlogSources() {
 
     const isDraft = extractFrontmatterValue(content, 'draft') === 'true';
     const legacyPath = extractFrontmatterValue(content, 'legacyPath');
+    if (locale !== 'zh') {
+      assert(!legacyPath, `Non-default locale post src/content/blog/${rel} must not define legacyPath`);
+    }
     const tags = extractFrontmatterTags(content);
     const entry = { rel, slug, locale, legacyPath, tags };
 
@@ -305,6 +327,7 @@ async function main() {
       );
     }
     for (const draft of draftPosts) {
+      if (draft.locale !== 'zh' && draft.locale !== locale) continue;
       assert(
         !distSlugs.includes(draft.slug),
         `Locale "${locale}": draft slug leaked into dist/${prefix}blog/: ${draft.slug}`,
@@ -317,6 +340,11 @@ async function main() {
 
     const rssFile = localeRssRel(locale);
     const rssBody = await fs.readFile(path.join(DIST_DIR, rssFile), 'utf8');
+    const expectedChannelLink = `${siteOrigin}${localeSubPath(locale, '/')}`;
+    assert(
+      rssBody.includes(`<link>${expectedChannelLink}</link>`),
+      `Expected <link>${expectedChannelLink}</link> in dist/${rssFile}`,
+    );
     assert(
       rssBody.includes(`<language>${RSS_LANG[locale]}</language>`),
       `Expected <language>${RSS_LANG[locale]}</language> in dist/${rssFile}`,
@@ -329,8 +357,8 @@ async function main() {
     for (const post of expectedPosts) {
       const expectedUrlPath = locale === 'zh' ? `/blog/${post.slug}/` : `/${locale}/blog/${post.slug}/`;
       assert(
-        rssBody.includes(expectedUrlPath),
-        `Locale "${locale}": published post ${expectedUrlPath} missing from dist/${rssFile}`,
+        rssBody.includes(`<link>${siteOrigin}${expectedUrlPath}</link>`),
+        `Locale "${locale}": published post <link>${siteOrigin}${expectedUrlPath}</link> missing from dist/${rssFile}`,
       );
     }
 
@@ -347,9 +375,7 @@ async function main() {
     for (const rel of [`${prefix}index.html`, `${prefix}blog/index.html`, localeRssRel(locale)]) {
       const body = await fs.readFile(path.join(DIST_DIR, rel), 'utf8');
       for (const draft of draftPosts) {
-        for (const locCheck of LOCALES) {
-          const forbidden =
-            locCheck === 'zh' ? `/blog/${draft.slug}/` : `/${locCheck}/blog/${draft.slug}/`;
+        for (const forbidden of forbiddenUrlsForDraft(draft)) {
           assert(!body.includes(forbidden), `Draft URL ${forbidden} leaked into dist/${rel}`);
         }
       }
@@ -360,9 +386,7 @@ async function main() {
     const body = await fs.readFile(sitemapFile, 'utf8');
     const rel = path.relative(DIST_DIR, sitemapFile);
     for (const draft of draftPosts) {
-      for (const locCheck of LOCALES) {
-        const forbidden =
-          locCheck === 'zh' ? `/blog/${draft.slug}/` : `/${locCheck}/blog/${draft.slug}/`;
+      for (const forbidden of forbiddenUrlsForDraft(draft)) {
         assert(!body.includes(forbidden), `Draft URL ${forbidden} leaked into dist/${rel}`);
       }
     }
@@ -373,19 +397,31 @@ async function main() {
     const html = await fs.readFile(htmlFile, 'utf8');
     const rel = path.relative(DIST_DIR, htmlFile);
     for (const draft of draftPosts) {
-      const slugPattern = new RegExp(`(?:href|hreflang)="[^"]*/blog/${escapeRegExp(draft.slug)}/[^"]*"`);
+      const slugPattern =
+        draft.locale === 'zh'
+          ? new RegExp(`(?:href|hreflang)="[^"]*/blog/${escapeRegExp(draft.slug)}/[^"]*"`)
+          : new RegExp(`(?:href|hreflang)="[^"]*/${draft.locale}/blog/${escapeRegExp(draft.slug)}/[^"]*"`);
       assert(!slugPattern.test(html), `Draft slug "${draft.slug}" leaked in href/hreflang of dist/${rel}`);
     }
-    // Verify zero Accept-Language / navigator.language auto-redirect
-    const lowerHtml = html.toLowerCase();
-    assert(
-      !lowerHtml.includes('navigator.language'),
-      `Auto-redirect violation: "navigator.language" found in dist/${rel}`,
-    );
-    assert(
-      !lowerHtml.includes('accept-language'),
-      `Auto-redirect violation: "accept-language" found in dist/${rel}`,
-    );
+    // Verify zero Accept-Language / navigator.language auto-redirect inside <script> tags
+    for (const scriptMatch of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+      assertNoAutoRedirect(scriptMatch[1], `dist/${rel} <script>`);
+    }
+  }
+
+  // Also scan built JS bundles and active source code directories (excluding blog prose)
+  for (const jsFile of distFiles.filter((f) => f.endsWith('.js'))) {
+    const jsText = await fs.readFile(jsFile, 'utf8');
+    assertNoAutoRedirect(jsText, path.relative(ROOT, jsFile));
+  }
+  for (const dirName of ['layouts', 'components', 'views', 'pages', 'integrations']) {
+    const targetDir = path.join(SRC_DIR, dirName);
+    if (!(await exists(targetDir))) continue;
+    for (const srcCodeFile of await walkFiles(targetDir)) {
+      if (!/\.(astro|ts|tsx|js|mjs)$/i.test(srcCodeFile)) continue;
+      const codeText = await fs.readFile(srcCodeFile, 'utf8');
+      assertNoAutoRedirect(codeText, path.relative(ROOT, srcCodeFile));
+    }
   }
 
   // 5. Full-site bidirectional hreflang closure & x-default -> /en/... verification
@@ -501,26 +537,20 @@ async function main() {
     }
   }
 
-  // 6. Verify tag slug zero collisions + fixed 2026 Chinese tags
+  // 6. Verify tag slug zero collisions via shared collectTags() + fixed 2026 Chinese tags
   let verifiedTagChecks = 0;
   for (const locale of LOCALES) {
-    const slugToTags = new Map();
     for (const post of publishedByLocale[locale]) {
       for (const tag of post.tags) {
         const slug = getTagSlug(tag);
         assert(slug !== 'tag', `Tag "${tag}" collapsed to fallback slug "tag" in locale "${locale}"`);
-        const seen = slugToTags.get(slug) ?? new Set();
-        seen.add(tag.trim());
-        slugToTags.set(slug, seen);
         verifiedTagChecks += 1;
       }
     }
-    for (const [slug, rawTags] of slugToTags.entries()) {
-      assert(
-        rawTags.size === 1,
-        `Tag slug collision in locale "${locale}": "${slug}" mapped from [${[...rawTags].join(', ')}]`,
-      );
-    }
+    collectTags(
+      publishedByLocale[locale].map((p) => ({ data: { tags: p.tags } })),
+      locale,
+    );
   }
   assert(
     !(await exists(path.join(DIST_DIR, 'tags', 'tag'))),
@@ -631,9 +661,10 @@ async function main() {
     `Expected ${expectedPublishedRedirects} published legacy redirects verified, got ${verifiedPublishedRedirects}`,
   );
 
-  const expectedDraftRedirects = draftPosts.filter((p) => Boolean(p.legacyPath)).length;
+  const zhDrafts = draftPosts.filter((p) => p.locale === 'zh');
+  const expectedDraftRedirects = zhDrafts.filter((p) => Boolean(p.legacyPath)).length;
   let verifiedDraftRedirects = 0;
-  for (const draft of draftPosts) {
+  for (const draft of zhDrafts) {
     if (!draft.legacyPath) continue;
     const redirectHtmlPath = path.join(DIST_DIR, draft.legacyPath.replace(/^\/+|\/+$/g, ''), 'index.html');
     assert(await exists(redirectHtmlPath), `Missing draft legacy redirect in dist: ${redirectHtmlPath}`);
