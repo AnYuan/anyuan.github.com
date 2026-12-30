@@ -75,7 +75,7 @@ Om dataprecisie en tastbare diepte te combineren, bouwen we elke aflevering op u
 
 ![Een 3D-datasculptuur gerenderd met Blender 4.2 Cycles in 4K60 hardware-raytracing als hoogtepunt in de video](/images/posts/ve-pipeline-blender-cycles-sculpture.png)
 
-## 4. On-demand cloud-GPU's en millisecondepaste audio-afwerking
+## 4. On-demand cloud-GPU's en op de milliseconde nauwkeurige audio-afwerking
 
 Een aflevering van tien minuten op `4K 60fps` telt **36.000 frames**. Met zowel een Chinese als Engelse versie plus Cycles-raytracing zou mijn werklaptop de hele nacht staan blazen en overdag stroperig worden. Daarom splitsen we de eindmontage op in lokale proefcontrole en on-demand cloud-GPU's:
 

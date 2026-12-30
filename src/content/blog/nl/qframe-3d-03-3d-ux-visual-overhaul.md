@@ -68,6 +68,6 @@ Maar hoe verfijnd een tool ook is: zolang hij verstopt zit achter client-side ro
 
 ---
 
-> *Opmerking: op [qframe3d.com](https://qframe3d.com/) staan blijvend gratis complete handleidingen, de volledige modelbibliotheek en lokale `.qdf`-controle direct klaar om te proberen.*
+> *Opmerking: op [qframe3d.com](https://qframe3d.com/) staan 6 blijvend gratis complete handleidingen, de volledige modelbibliotheek en lokale `.qdf`-controle direct klaar om te proberen.*
 >
 > *Onafhankelijke verklaring: QFrame 3D is een onafhankelijke softwaretool die compatibel is met QUADRO® modulaire klimrekken. Er is geen band met, sponsoring door of goedkeuring van QUADRO, en er worden geen fysieke speelgoedsets of onderdelen verkocht.*

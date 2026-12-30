@@ -1,7 +1,7 @@
 ---
 title: "Een minimale productiearchitectuur voor een indie-product: SQLite, directe kassa en een security-audit vóór livegang"
 date: 2026-12-10T10:00:00+08:00
-description: "Hoe QFrame 3D uitgroeide van een puur frontend-prototype naar een betaalbare online dienst: één Node-server met SQLite WAL, een 1-staps kassa zonder vooraf inloggen mét strakke beveiligingsgrenzen, en een onafhankelijke alleen-lezen security-audit vóór de lancering."
+description: "Hoe QFrame 3D uitgroeide van een puur frontend-prototype naar een verkoopbare online dienst: één Node-server met SQLite WAL, een 1-staps kassa zonder vooraf inloggen mét strakke beveiligingsgrenzen, en een onafhankelijke alleen-lezen security-audit vóór de lancering."
 category: "技术"
 tags: ["QFrame 3D", "Architectuur", "SQLite", "Indie-ontwikkeling"]
 lang: nl
@@ -76,6 +76,6 @@ Nu één SQLite-server, wereldwijde betaling en de beveiligingsgrenzen stevig st
 
 ---
 
-> *Opmerking: op [qframe3d.com](https://qframe3d.com/) staan blijvend gratis complete handleidingen, de volledige modelbibliotheek en lokale `.qdf`-controle direct klaar om te proberen.*
+> *Opmerking: op [qframe3d.com](https://qframe3d.com/) staan 6 blijvend gratis complete handleidingen, de volledige modelbibliotheek en lokale `.qdf`-controle direct klaar om te proberen.*
 >
 > *Onafhankelijke verklaring: QFrame 3D is een onafhankelijke softwaretool die compatibel is met QUADRO® modulaire klimrekken. Er is geen band met, sponsoring door of goedkeuring van QUADRO, en er worden geen fysieke speelgoedsets of onderdelen verkocht.*

@@ -1,5 +1,5 @@
 ---
-title: "Een onopenbaar .qdf-bestand van 1,33 MB: 92,7% onzichtbare undo-geschiedenis, 21× sneller en een nachtelijke foutopsporing van 2,5 uur"
+title: "Een .qdf-bestand van 1,33 MB dat niet wilde openen: 92,7% onzichtbare undo-geschiedenis, 21× sneller en een nachtelijke foutopsporing van 2,5 uur"
 date: 2026-12-30T10:30:00+08:00
 description: "Om half zes 's ochtends viste ik een gebruikersmelding uit de spammap. Achter een 1,33 MB groot .qdf-bestand met 1.080 bewerkingsstappen scholen drie oorzaken: 92,7% onzichtbare undo-frames die de DoS-limiet raakten, een Web Worker-timeout die synchroon terugviel op de hoofdthread en de browser 30 seconden bevroor, plus hoe een 21,2× snellere planner en transparante afhandeling van onbekende onderdelen in krap 2,5 uur live gingen."
 category: "技术"
