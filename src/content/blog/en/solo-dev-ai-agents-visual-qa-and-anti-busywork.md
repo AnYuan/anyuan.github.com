@@ -53,7 +53,7 @@ Once that blind gate went up, several changes that looked fine during coding got
 
 Running parallel multi-platform reviews, frequent visual checks, and `4K60` video renders quickly surfaced a second practical constraint: **model quotas and local hardware limits**.
 
-Throwing thousands of lines of build logs or translation key lookups at a high-reasoning cloud model burns through a weekly quota in two days. On the flip side, running 36,000 frames of `4K60` compositing and ray tracing on the laptop I code on turns the machine into a space heater and makes switching windows to edit two lines of Swift stutter.
+Throwing thousands of lines of build logs or translation key lookups at a high-reasoning cloud model burns through a weekly quota in two days. On the flip side, running over 30,000 frames of `4K60` compositing and ray tracing on the laptop I code on turns the machine into a space heater and makes switching windows to edit two lines of Swift stutter.
 
 After two weeks of tuning, I settled into a clean **three-tier compute split**:
 

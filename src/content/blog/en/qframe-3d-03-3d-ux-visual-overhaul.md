@@ -57,7 +57,7 @@ So I ran a full visual reset around a clear tone: **a calm architectural model g
 
 As English and German visitors began arriving, it became obvious that internationalization goes far beyond translating UI strings—the real nuances live in naming, measurement habits, and trademark boundaries:
 
-- **Coordinated trilingual branding**: Chinese uses the dual mark **「趣架 3D（QFrame 3D）」** with *「看清每一步，搭架不返工」*; English focuses on **QFrame 3D · "See every step. Build once."**; German—where QUADRO originated and construction precision resonates—uses **"Jeden Schritt sehen. Ohne Rückbau."** (See every step. Without tearing down and rebuilding). Throughout, we strictly kept third-party trademarks out of brand names and short taglines.
+- **Coordinated trilingual branding**: Chinese uses the dual mark **"趣架 3D (QFrame 3D)"** with *"看清每一步，搭架不返工"* (See every step, build without rework); English focuses on **QFrame 3D · "See every step. Build once."**; German—where QUADRO originated and construction precision resonates—uses **"Jeden Schritt sehen. Ohne Rückbau."** (See every step. Without tearing down and rebuilding). Throughout, we strictly kept third-party trademarks out of brand names and short taglines.
 - **Dual units & honest metadata**: English cards display US imperial **`in · sq ft`** first (with metric in parentheses in detail views), while Chinese and German lead with **`cm · m²`**. Age suitability pulls directly from official catalog metadata for **469 documented models**, while the remaining ~25 furniture and custom builds without official age ratings are **cleanly omitted rather than guessed**.
 
 ## 5. Milestone Wrap-Up
